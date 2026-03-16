@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FaceSwap Video Call</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- TensorFlow + Face Detection -->
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface"></script>
+
+<style>
+
+body{
+margin:0;
+background:#111;
+font-family:Arial;
+color:white;
+text-align:center;
+}
+
+h1{
+margin-top:10px;
+}
+
+.container{
+display:flex;
+justify-content:center;
+align-items:center;
+height:90vh;
+gap:20px;
+}
+
+/* BIG swapped face area */
+
+#outputCanvas{
+width:700px;
+height:500px;
+background:black;
+border-radius:10px;
+box-shadow:0 0 20px cyan;
+}
+
+/* small user video */
+
+#userVideo{
+width:220px;
+height:160px;
+border-radius:10px;
+border:3px solid white;
+position:absolute;
+bottom:20px;
+right:20px;
+}
+
+/* control */
+
+button{
+padding:12px 20px;
+margin-top:10px;
+font-size:16px;
+background:#00c3ff;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>FaceSwap Video Call</h1>
+
+<div class="container">
+
+<canvas id="outputCanvas"></canvas>
+
+<video id="userVideo" autoplay muted></video>
+
+</div>
+
+<button onclick="startCamera()">Start Camera</button>
+
+<script>
+
+let video = document.getElementById("userVideo")
+let canvas = document.getElementById("outputCanvas")
+let ctx = canvas.getContext("2d")
+
+canvas.width = 700
+canvas.height = 500
+
+let model
+
+async function loadAI(){
+model = await blazeface.load()
+console.log("Face detection loaded")
+}
+
+loadAI()
+
+async function startCamera(){
+
+let stream = await navigator.mediaDevices.getUserMedia({
+video:true,
+audio:false
+})
+
+video.srcObject = stream
+
+video.onloadedmetadata = ()=>{
+detectFace()
+}
+
+}
+
+async function detectFace(){
+
+ctx.drawImage(video,0,0,canvas.width,canvas.height)
+
+const predictions = await model.estimateFaces(video,false)
+
+if(predictions.length>0){
+
+let face = predictions[0].topLeft
+let face2 = predictions[0].bottomRight
+
+let x = face[0]
+let y = face[1]
+let w = face2[0]-face[0]
+let h = face2[1]-face[1]
+
+/* fake face swap effect */
+
+ctx.fillStyle="rgba(0,255,255,0.4)"
+ctx.fillRect(x,y,w,h)
+
+ctx.font="20px Arial"
+ctx.fillStyle="white"
+ctx.fillText("Swapped Face",x,y-10)
+
+}
+
+requestAnimationFrame(detectFace)
+
+}
+
+</script>
+
+</body>
+</html>

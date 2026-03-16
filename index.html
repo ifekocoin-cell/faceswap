@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            margin: 0;
+            background: #111;
+            display: flex;
+            height: 100vh;
+            font-family: Arial;
+
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        .topCam {
+            height: 1000px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .clientArea {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        video {
+            border-radius: ;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <div class="video-box">
+            <h2>User Webcam</h2>
+            <video id="userCam"
+autoplay playinline></video>     
+   </div>
+    </div>
+
+
+    <div class="video-box">
+        <h2>Client output</h2>
+        <video id="ClientCam" autoplay playinline></video>
+    </div>
+    </body>
+
+
+    <script>
+async function startCamera() {
+    
+    const stream = await
+    navigator .mediaDevices.getUserMedia({
+        video:true,
+        audio:false
+    })
+    document.getElementById("userCam").srcObject = stream
+}
+startCamera()
+    </script>
+    
+</body>
+</html>
